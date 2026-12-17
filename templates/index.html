@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MINDSET — Dose quotidienne</title>
+    <!-- Lien vers Google Fonts pour une typographie moderne et confiante -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
+    <!-- Lien vers notre fichier CSS (géré par Flask) -->
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/style.css') }}"
+    />
+    <link
+      rel="icon"
+      type="image/jpeg"
+      href="{{ url_for('static', filename='assets/icon.jpeg') }}"
+    />
+  </head>
+  <body>
+    <!-- Écran d'ouverture smooth centrale -->
+    <div class="preloader" id="preloader">
+      <div class="preloader-content">
+        <img
+          src="{{ url_for('static', filename='assets/icon.jpeg') }}"
+          alt="Mindset Logo"
+          class="preloader-logo"
+        />
+        <div class="preloader-title">MINDSET<span>.</span></div>
+        <div class="preloader-ring"></div>
+      </div>
+    </div>
+    <!-- Halo lumineux subtil en arrière-plan -->
+    <div class="bg-glow"></div>
+
+    <header class="topbar">
+      <div class="logo">
+        <img
+          src="{{ url_for('static', filename='assets/icon.jpeg') }}"
+          alt="Logo Mindset"
+          class="logo-img"
+        />
+        MINDSET<span>.</span>
+      </div>
+      <div class="lang-switcher" role="group" aria-label="Choisir la langue">
+        <button class="lang-btn active" data-lang="fr">FR</button>
+        <button class="lang-btn" data-lang="en">EN</button>
+        <button class="lang-btn" data-lang="de">DE</button>
+      </div>
+    </header>
+
+    <main class="container">
+      <article class="card" id="motivation-card">
+        <div class="card-meta">
+          <span class="code-badge" id="content-code">--- --- ---</span>
+          <span class="type-badge" id="content-type">...</span>
+        </div>
+
+        <div
+          class="card-image-wrapper"
+          id="image-wrapper"
+          style="display: none"
+        >
+          <img id="content-image" src="" alt="Motivation visual" />
+        </div>
+
+        <h1 class="title" id="content-title">Chargement...</h1>
+
+        <p class="body-text" id="content-body"></p>
+
+        <div class="summary-box">
+          <span class="summary-label" id="summary-label">En résumé</span>
+          <p id="content-summary"></p>
+        </div>
+
+        <footer class="card-footer">
+          <span class="author" id="content-author"></span>
+          <button class="btn-primary" id="refresh-btn">
+            <span id="refresh-label">Nouvelle dose</span>
+            <span class="arrow">→</span>
+          </button>
+        </footer>
+      </article>
+    </main>
+    <!-- Indicateurs animés en bas sur les côtés (effet "marche") -->
+    <div class="side-steps" aria-hidden="true">
+      <div class="step-track left">
+        <div class="step-fill" id="step-fill-left"></div>
+      </div>
+
+      <div class="session-counter" id="session-counter">
+        <span class="dot"></span>
+        <span id="dose-count">DOSE #01</span>
+      </div>
+
+      <div class="step-track right">
+        <div class="step-fill" id="step-fill-right"></div>
+      </div>
+    </div>
+    <!-- Lien vers notre fichier JavaScript (géré par Flask) -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  </body>
+</html>

@@ -1,0 +1,130 @@
+import sqlite3
+
+DB_NAME = "motivation.db"
+
+MOTIVATIONS_FR_DE = [
+    # --- FRANÇAIS (50) ---
+    ("MOT-FR-001", "citation", "fr", "La discipline bat le talent", "Tu n'as pas besoin d'être le plus intelligent de la pièce. Tu as juste besoin d'être celui qui ne lâche jamais quand ça devient difficile.", "La constance finit toujours par dépasser le talent brut.", "Mindset Daily"),
+    ("MOT-FR-002", "histoire", "fr", "Le bambou chinois", "Pendant cinq ans, tu arroses la graine de bambou et rien ne sort de terre. En réalité, sous le sol, il construit un réseau de racines gigantesque. La sixième année, il pousse de 25 mètres en six semaines.", "Les grands résultats se préparent longtemps dans l'ombre.", "Sagesse populaire"),
+    ("MOT-FR-003", "texte", "fr", "Commence avant d'être prêt", "La confiance ne vient pas avant l'action. Elle vient après. C'est en faisant le premier pas, même imparfait, que tu prouves à ton cerveau que tu es capable.", "L'action est le meilleur remède contre le doute.", "Mindset Daily"),
+    ("MOT-FR-004", "citation", "fr", "Gagne ta matinée", "Si tu gagnes la première heure de ta journée, tu fixes le niveau pour les vingt-trois suivantes. Protège ta concentration dès le réveil.", "Ta routine matinale dicte ton élan quotidien.", "Mindset Daily"),
+    ("MOT-FR-005", "texte", "fr", "L'ennui est la vraie barrière", "Tout le monde peut travailler quand l'inspiration est là. Ce qui fait la différence, c'est qui se présente un mardi banal sans aucune envie.", "Sois présent même quand la motivation disparaît.", "Mindset Daily"),
+    ("MOT-FR-006", "citation", "fr", "Des standards, pas des vœux", "Tu n'obtiens pas ce que tu souhaites. Tu obtiens ce que tu tolères et ce pour quoi tu construis des habitudes chaque jour.", "Monte tes exigences quotidiennes pour changer tes résultats.", "Mindset Daily"),
+    ("MOT-FR-007", "histoire", "fr", "Le tailleur de pierre", "Un tailleur frappe un rocher cent fois sans la moindre fissure. Au cent-unième coup, la pierre se fend en deux. Ce n'est pas ce dernier coup qui l'a brisée, mais tous ceux d'avant.", "Ne sous-estime jamais le pouvoir des efforts accumulés.", "Jacob Riis"),
+    ("MOT-FR-008", "texte", "fr", "Fais taire le bruit", "Tu n'as pas besoin d'annoncer chacun de tes plans. Travaille en silence, laisse ton exécution faire du bruit et montre le résultat quand il est indéniable.", "L'exécution silencieuse bat les grandes annonces.", "Mindset Daily"),
+    ("MOT-FR-009", "citation", "fr", "Choix difficiles, vie facile", "Les choix faciles mènent à une vie difficile. Les choix difficiles mènent à une vie facile. Choisis ta difficulté avec sagesse aujourd'hui.", "L'inconfort à court terme achète la liberté à long terme.", "Jerzy Gregorek"),
+    ("MOT-FR-010", "texte", "fr", "L'élan s'accumule", "S'améliorer de 1% par jour ne semble rien en une semaine. Sur une année, tu deviens méconnaissable par rapport à ton ancien toi.", "Les petites victoires quotidiennes créent une croissance exponentielle.", "Mindset Daily"),
+    ("MOT-FR-011", "citation", "fr", "Assume le résultat", "À l'instant où tu arrêtes de blâmer les circonstances, la chance ou les autres, tu récupères 100% de ton pouvoir.", "La responsabilité totale est la base de la progression.", "Mindset Daily"),
+    ("MOT-FR-012", "texte", "fr", "La clarté par l'action", "Trop réfléchir te garde enfermé en boucle. Tu ne peux pas penser ton chemin vers une nouvelle vie : tu dois agir pour la créer.", "Fais quelque chose de concret pour casser la rumination.", "Mindset Daily"),
+    ("MOT-FR-013", "citation", "fr", "Protège ton énergie", "Chaque débat ne mérite pas ta voix. Chaque distraction ne mérite pas ton temps d'écran. Garde ton attention comme une monnaie précieuse.", "Ta concentration est ton actif le plus précieux.", "Mindset Daily"),
+    ("MOT-FR-014", "histoire", "fr", "Les deux loups", "Un ancien explique que deux loups se battent en chacun de nous : la peur et le doute d'un côté, le courage et le sens de l'autre. Lequel gagne ? Celui que tu nourris.", "Ce sur quoi tu te concentres devient plus fort.", "Parabole cherokee"),
+    ("MOT-FR-015", "texte", "fr", "Tiens bon dans le creux", "Tout projet ambitieux traverse une vallée où les progrès ralentissent. La plupart abandonnent là. Si tu restes simplement dans la partie, tu gagnes.", "La persévérance survit aux baisses temporaires.", "Mindset Daily"),
+    ("MOT-FR-016", "citation", "fr", "Sois ta propre preuve", "La confiance en soi se construit en tenant les promesses que tu te fais quand personne ne regarde.", "Tiens tes petites promesses pour bâtir une confiance solide.", "Mindset Daily"),
+    ("MOT-FR-017", "texte", "fr", "Le confort est un piège lent", "Le vrai danger n'est pas d'échouer brutalement. Le vrai danger, c'est de se contenter du « assez bien » jusqu'à ce que cinq ans disparaissent.", "L'inconfort est le prix de l'évolution.", "Mindset Daily"),
+    ("MOT-FR-018", "citation", "fr", "Tombe vers l'avant", "Une erreur n'est un échec que si tu refuses d'en tirer la leçon. Chaque revers est une donnée déjà payée.", "Traite chaque erreur comme un retour d'expérience.", "Mindset Daily"),
+    ("MOT-FR-019", "texte", "fr", "Simplifie pour amplifier", "Tu n'as pas besoin de dix objectifs. Tu as besoin d'une priorité qui fait vraiment bouger les lignes et de la discipline d'ignorer le reste.", "Fais moins de choses pour obtenir de plus grands résultats.", "Mindset Daily"),
+    ("MOT-FR-020", "citation", "fr", "Mérite ton repos", "Le vrai repos est incroyable après un vrai effort. Fais le plus dur en premier, puis profite du calme sans culpabilité.", "L'effort donne toute sa valeur au repos.", "Mindset Daily"),
+    ("MOT-FR-021", "texte", "fr", "Ton environnement décide", "Si tu dois compter uniquement sur ta volonté chaque heure, ton environnement travaille contre toi. Rends la bonne habitude la plus facile à suivre.", "Organise ton espace pour rendre la concentration automatique.", "Mindset Daily"),
+    ("MOT-FR-022", "citation", "fr", "Ne manque jamais deux fois", "Un jour sans est normal. Deux jours d'affilée, c'est le début d'une mauvaise habitude. Reprends immédiatement demain.", "Rebondir vite compte plus que la perfection.", "Mindset Daily"),
+    ("MOT-FR-023", "histoire", "fr", "La barque vide", "Si une barque heurte la tienne dans le brouillard, tu t'énerves… jusqu'à voir qu'elle est vide. La plupart des obstacles ne sont pas personnels.", "Détache ton ego des frustrations du quotidien.", "Zhuangzi"),
+    ("MOT-FR-024", "texte", "fr", "L'énergie suit l'action", "Attendre de se sentir plein d'énergie est une erreur. Marche cinq minutes, ouvre le fichier, écris une ligne : l'énergie arrive une fois lancé.", "Le mouvement crée la motivation, pas l'inverse.", "Mindset Daily"),
+    ("MOT-FR-025", "citation", "fr", "Pense en décennies", "On surestime ce qu'on peut faire en un mois et on sous-estime largement ce qu'on peut bâtir en cinq ans de concentration.", "La patience alliée à l'intensité est imparable.", "Mindset Daily"),
+    ("MOT-FR-026", "texte", "fr", "Respecte le processus", "Être obsédé par le trophée rend chaque entraînement pénible. Aime le travail quotidien et la récompense devient une conséquence.", "Concentre-toi sur l'effort, le résultat suivra.", "Mindset Daily"),
+    ("MOT-FR-027", "quote", "fr", "Dis non plus vite", "Chaque fois que tu dis oui à quelque chose de médiocre, tu dis non à quelque chose d'extraordinaire.", "Protège ton emploi du temps sans pitié.", "Mindset Daily"),
+    ("MOT-FR-028", "texte", "fr", "La pression est un privilège", "Être nerveux avant un grand moment ne veut pas dire que tu es faible. Ça veut dire que tu entres dans une arène qui compte.", "Transforme le stress en préparation.", "Mindset Daily"),
+    ("MOT-FR-029", "citation", "fr", "Construis des compétences", "Un problème qui semble impossible aujourd'hui est souvent juste une compétence que tu n'as pas encore apprise. Va l'apprendre.", "Les compétences réduisent les obstacles.", "Mindset Daily"),
+    ("MOT-FR-030", "texte", "fr", "La règle du « un de plus »", "Quand ton cerveau te dit que c'est fini, fais une répétition de plus, lis une page de plus, écris une ligne de plus. C'est là que tu grandis.", "Dépasse légèrement ta première limite mentale.", "Mindset Daily"),
+    ("MOT-FR-031", "citation", "fr", "La direction bat la vitesse", "Aller vite dans la mauvaise direction te perd juste plus rapidement. Pause, vérifie ta boussole, puis accélère.", "Vérifie ta direction avant d'accélérer.", "Mindset Daily"),
+    ("MOT-FR-032", "texte", "fr", "Améliore ton cercle", "Tu absorbes la mentalité, le vocabulaire et l'ambition des gens autour de toi. Passe du temps avec des bâtisseurs.", "Ton entourage façonne ton plafond.", "Mindset Daily"),
+    ("MOT-FR-033", "citation", "fr", "Reste calme sous le feu", "La panique n'a jamais résolu un seul problème. Respire, analyse les faits, choisis la prochaine action logique et exécute.", "Le calme est un super-pouvoir dans le chaos.", "Mindset Daily"),
+    ("MOT-FR-034", "histoire", "fr", "Le phare", "Un phare ne court pas partout dans l'océan pour sauver des navires. Il reste ferme et garde sa lumière allumée. Sois stable.", "La constance te rend fiable et puissant.", "Mindset Daily"),
+    ("MOT-FR-035", "texte", "fr", "Fait vaut mieux que parfait", "Un projet fini et imparfait t'apprend dix fois plus qu'une idée parfaite qui reste bloquée dans ta tête.", "Livre ton travail et améliore-le ensuite.", "Mindset Daily"),
+    ("MOT-FR-036", "citation", "fr", "Ne négocie pas avec la paresse", "Quand le réveil sonne ou que le chrono démarre, négocier est la façon de perdre. Compte jusqu'à trois et bouge.", "Coupe le débat et exécute tout de suite.", "Mindset Daily"),
+    ("MOT-FR-037", "texte", "fr", "Ton futur toi te regarde", "Chaque habitude répétée aujourd'hui est un vote pour la personne que tu deviendras l'an prochain. Vote intelligemment.", "Agis comme la personne que tu veux devenir.", "Mindset Daily"),
+    ("MOT-FR-038", "citation", "fr", "Maîtrise les bases", "Beaucoup cherchent des raccourcis secrets sans même maîtriser le sommeil, la concentration profonde et la régularité.", "Les fondamentaux gagnent les championnats.", "Mindset Daily"),
+    ("MOT-FR-039", "texte", "fr", "Transforme l'envie en carburant", "Quand quelqu'un réussit ce que tu veux, ne le déteste pas. Étudie comment il a fait : il vient de prouver que c'est possible.", "Le succès des autres prouve que c'est faisable.", "Mindset Daily"),
+    ("MOT-FR-040", "citation", "fr", "Tiens ta parole", "La réputation se construit goutte à goutte et se perd par seaux. Fais ce que tu dis que tu vas faire, à chaque fois.", "L'intégrité est le meilleur avantage sur le long terme.", "Mindset Daily"),
+    ("MOT-FR-041", "texte", "fr", "Supprime le rôle de victime", "Des choses arrivent sans que ce soit ta faute, mais ta réaction est toujours ta responsabilité. Reprends le volant.", "Assume ta réaction en toutes circonstances.", "Mindset Daily"),
+    ("MOT-FR-042", "citation", "fr", "Aime le milieu ennuyeux", "Le début est excitant. La fin est glorieuse. C'est au milieu, dans l'ordinaire, que les légendes se forgent en silence.", "Maîtrise la partie la moins glamour du chemin.", "Mindset Daily"),
+    ("MOT-FR-043", "texte", "fr", "Pose de meilleures questions", "Au lieu de demander « Pourquoi ça m'arrive ? », demande « Qu'est-ce que ça m'apprend et comment je peux l'utiliser ? ».", "De meilleures questions créent de meilleures actions.", "Mindset Daily"),
+    ("MOT-FR-044", "citation", "fr", "L'action guérit la peur", "L'inaction nourrit l'anxiété. Même un tout petit pas en avant réduit instantanément le monstre dans ta tête.", "Fais un petit pas pour dissoudre la peur.", "Mindset Daily"),
+    ("MOT-FR-045", "texte", "fr", "Sois dangereusement constant", "L'intensité impressionne pendant une semaine. La constance change toute ta vie en un an.", "La régularité bat les éclairs de génie occasionnels.", "Mindset Daily"),
+    ("MOT-FR-046", "citation", "fr", "Personne ne va venir", "Aucun sauvetage magique n'est en route. Ça fait peur jusqu'à ce que tu réalises que c'est toi qui tiens le stylo.", "Tu es l'auteur de ton prochain chapitre.", "Mindset Daily"),
+    ("MOT-FR-047", "texte", "fr", "Apprends vite, adapte-toi plus vite", "Le monde récompense ceux qui absorbent rapidement les nouvelles informations et les appliquent sans ego.", "L'adaptabilité est la clé moderne.", "Mindset Daily"),
+    ("MOT-FR-048", "citation", "fr", "Crée avant de consommer", "Passe la première heure à construire quelque chose plutôt qu'à faire défiler ce que les autres ont construit.", "Privilégie la création avant la consommation.", "Mindset Daily"),
+    ("MOT-FR-049", "texte", "fr", "Respecte ton temps", "L'argent peut se regagner. Le temps ne va que dans un seul sens. Investis-le dans les gens et les missions qui comptent.", "Le temps est ta seule ressource non renouvelable.", "Mindset Daily"),
+    ("MOT-FR-050", "citation", "fr", "Reste ambitieux et lucide", "Célèbre tes victoires, apprécie le chemin parcouru, puis remonte la barre pour la prochaine ascension.", "Gratitude pour le passé, ambition pour l'avenir.", "Mindset Daily"),
+
+    # --- DEUTSCH (50) ---
+    ("MOT-DE-001", "citation", "de", "Disziplin schlägt Talent", "Du musst nicht der Klügste im Raum sein. Du musst nur derjenige sein, der niemals aufgibt, wenn es schwierig wird.", "Beständigkeit schlägt auf Dauer reines Talent.", "Mindset Daily"),
+    ("MOT-DE-002", "histoire", "de", "Der chinesische Bambus", "Fünf Jahre lang gießt du den Bambussamen und nichts zeigt sich über der Erde. Doch darunter wächst ein riesiges Wurzelsystem. Im sechsten Jahr wächst er in sechs Wochen 25 Meter hoch.", "Große Ergebnisse wachsen lange im Verborgenen.", "Volksweisheit"),
+    ("MOT-DE-003", "texte", "de", "Fang an, bevor du bereit bist", "Selbstvertrauen kommt nicht vor dem Handeln, sondern danach. Mit dem ersten unperfekten Schritt beweist du dir selbst, dass du es kannst.", "Handeln ist das beste Mittel gegen Selbstzweifel.", "Mindset Daily"),
+    ("MOT-DE-004", "citation", "de", "Gewinne den Morgen", "Wenn du die erste Stunde des Tages gewinnst, setzt du den Standard für die nächsten dreiundzwanzig. Schütze deinen Fokus früh.", "Deine Morgenroutine bestimmt deinen Schwung.", "Mindset Daily"),
+    ("MOT-DE-005", "texte", "de", "Langeweile ist die echte Hürde", "Jeder kann arbeiten, wenn er inspiriert ist. Den Unterschied macht, wer an einem normalen Dienstag ohne Lust trotzdem auftaucht.", "Zeig dich auch, wenn die Motivation fehlt.", "Mindset Daily"),
+    ("MOT-DE-006", "citation", "de", "Standards statt Wünsche", "Du bekommst nicht, was du dir wünschst. Du bekommst, was du tolerierst und wofür du täglich Gewohnheiten aufbaust.", "Erhöhe deine täglichen Standards für bessere Ergebnisse.", "Mindset Daily"),
+    ("MOT-DE-007", "histoire", "de", "Der Steinmetz", "Ein Steinmetz schlägt hundertmal auf einen Fels ohne jeden Riss. Beim hundertersten Schlag zerbricht er. Nicht der letzte Schlag hat es geschafft, sondern alle davor.", "Unterschätze nie die Kraft beständiger Arbeit.", "Jacob Riis"),
+    ("MOT-DE-008", "texte", "de", "Lass Ergebnisse sprechen", "Du musst nicht jeden Plan ankündigen. Arbeite ruhig, lass deine Umsetzung wirken und zeig das Ergebnis, wenn es klar ist.", "Stille Umsetzung schlägt laute Ankündigungen.", "Mindset Daily"),
+    ("MOT-DE-009", "citation", "de", "Harte Wahl, leichtes Leben", "Leichte Entscheidungen führen zu einem schweren Leben. Schwere Entscheidungen führen zu einem leichten Leben. Wähle heute klug.", "Kurzfristiger Aufwand bringt langfristige Freiheit.", "Jerzy Gregorek"),
+    ("MOT-DE-010", "texte", "de", "Wachstum addiert sich", "Jeden Tag 1% besser zu werden wirkt in einer Woche klein. Über ein Jahr macht es dich für dein altes Ich kaum wiedererkennbar.", "Kleine tägliche Siege erzeugen starkes Wachstum.", "Mindset Daily"),
+    ("MOT-DE-011", "citation", "de", "Übernimm Verantwortung", "In dem Moment, in dem du aufhörst, Umstände oder andere zu beschuldigen, holst du dir 100% deiner Kraft zurück.", "Volle Verantwortung ist die Basis für Wachstum.", "Mindset Daily"),
+    ("MOT-DE-012", "texte", "de", "Klarheit durch Bewegung", "Zu viel Nachdenken hält dich in Schleifen fest. Du kannst dich nicht in ein neues Leben denken — du musst handeln.", "Tu etwas Konkretes gegen das Grübeln.", "Mindset Daily"),
+    ("MOT-DE-013", "citation", "de", "Schütze deine Energie", "Nicht jede Diskussion verdient deine Stimme. Nicht jede Ablenkung verdient deine Zeit. Schütze deinen Fokus wie Geld.", "Deine Aufmerksamkeit ist dein wertvollstes Gut.", "Mindset Daily"),
+    ("MOT-DE-014", "histoire", "de", "Die zwei Wölfe", "In jedem Menschen kämpfen zwei Wölfe: einer ist Angst und Zweifel, der andere Mut und Sinn. Welcher gewinnt? Der, den du fütterst.", "Worauf du dich konzentrierst, wird stärker.", "Cherokee-Gleichnis"),
+    ("MOT-DE-015", "texte", "de", "Halte im Tal durch", "Jedes große Projekt hat eine Phase, in der es langsam vorangeht. Die meisten geben dort auf. Wenn du dranbleibst, gewinnst du.", "Ausdauer überlebt jede schwache Phase.", "Mindset Daily"),
+    ("MOT-DE-016", "citation", "de", "Sei dein eigener Beweis", "Selbstvertrauen entsteht, wenn du die Versprechen an dich selbst hältst, auch wenn niemand zusieht.", "Halte kleine Versprechen für echtes Vertrauen.", "Mindset Daily"),
+    ("MOT-DE-017", "texte", "de", "Komfort ist eine leise Falle", "Die größte Gefahr ist nicht das Scheitern, sondern sich mit «gut genug» abzufinden, bis fünf Jahre vorbei sind.", "Unbehagen ist der Preis für Entwicklung.", "Mindset Daily"),
+    ("MOT-DE-018", "citation", "de", "Fall nach vorn", "Fehler sind nur Niederlagen, wenn du nichts daraus lernst. Jeder Rückschlag ist wertvolles Feedback.", "Sieh jeden Fehler als Feedback, nicht als Ende.", "Mindset Daily"),
+    ("MOT-DE-019", "texte", "de", "Weniger ist stärker", "Du brauchst keine zehn Ziele. Du brauchst eine klare Priorität und die Disziplin, den Rest zu ignorieren.", "Konzentriere dich auf weniger für größere Wirkung.", "Mindset Daily"),
+    ("MOT-DE-020", "citation", "de", "Verdien dir die Ruhe", "Echte Pause fühlt sich nach echter Arbeit großartig an. Mach das Schwere zuerst und genieße danach ruhig die Freiheit.", "Anstrengung gibt der Erholung ihren Wert.", "Mindset Daily"),
+    ("MOT-DE-021", "texte", "de", "Dein Umfeld stimmt ab", "Wenn du jede Stunde nur auf Willenskraft setzt, arbeitet dein Umfeld gegen dich. Mach die gute Gewohnheit einfach.", "Gestalte deinen Raum für automatischen Fokus.", "Mindset Daily"),
+    ("MOT-DE-022", "citation", "de", "Nie zweimal ausfallen lassen", "Ein schlechter Tag ist normal. Zwei hintereinander starten eine schlechte Gewohnheit. Starte morgen sofort neu.", "Schnelles Zurückkommen ist wichtiger als Perfektion.", "Mindset Daily"),
+    ("MOT-DE-023", "histoire", "de", "Das leere Boot", "Wenn ein Boot deines im Nebel rammt, ärgerst du dich — bis du siehst, dass es leer ist. Die meisten Hindernisse sind nicht persönlich.", "Lass dein Ego bei täglichen Problemen los.", "Zhuangzi"),
+    ("MOT-DE-024", "texte", "de", "Energie folgt der Tat", "Auf Energie zu warten ist falsch herum. Geh fünf Minuten, öffne die Datei, schreib eine Zeile — die Energie kommt im Tun.", "Bewegung erzeugt Motivation, nicht umgekehrt.", "Mindset Daily"),
+    ("MOT-DE-025", "citation", "de", "Denke in Jahrzehnten", "Man überschätzt, was in einem Monat geht, und unterschätzt völlig, was in fünf fokussierten Jahren entsteht.", "Geduld plus Intensität ist unschlagbar.", "Mindset Daily"),
+    ("MOT-DE-026", "texte", "de", "Respektiere den Prozess", "Wer nur auf die Trophäe starrt, leidet jeden Tag. Liebe die Arbeit an sich, dann kommt der Erfolg automatisch.", "Fokus auf den Einsatz, nicht nur das Ergebnis.", "Mindset Daily"),
+    ("MOT-DE-027", "citation", "de", "Sag schneller Nein", "Jedes Ja zu etwas Mittelmäßigem ist ein Nein zu etwas Großartigem. Schütze deinen Kalender konsequent.", "Bewahre deine Zeit für das Wichtige.", "Mindset Daily"),
+    ("MOT-DE-028", "texte", "de", "Druck ist ein Privileg", "Nervös zu sein bedeutet nicht, dass du schwach bist. Es zeigt, dass dir die Sache wichtig ist.", "Sieh Nervosität als Zeichen von Bereitschaft.", "Mindset Daily"),
+    ("MOT-DE-029", "citation", "de", "Bau Fähigkeiten auf", "Ein unmögliches Problem ist oft nur eine Fähigkeit, die du noch nicht gelernt hast. Lern sie einfach.", "Fähigkeiten machen Hindernisse kleiner.", "Mindset Daily"),
+    ("MOT-DE-030", "texte", "de", "Die Regel «noch eins»", "Wenn dein Kopf sagt «genug», mach eine Wiederholung mehr, lies eine Seite mehr, schreib eine Zeile mehr. Dort liegt Wachstum.", "Geh ein Stück über die erste Grenze hinaus.", "Mindset Daily"),
+    ("MOT-DE-031", "citation", "de", "Richtung vor Tempo", "Schnell in die falsche Richtung bringt dich nur schneller vom Weg ab. Kurz stoppen, prüfen, dann loslaufen.", "Prüfe erst die Richtung, dann das Tempo.", "Mindset Daily"),
+    ("MOT-DE-032", "texte", "de", "Wähle dein Umfeld klug", "Du übernimmst die Haltung und den Ehrgeiz der Menschen um dich herum. Such dir Leute, die Dinge aufbauen.", "Dein Umfeld prägt dein eigenes Niveau.", "Mindset Daily"),
+    ("MOT-DE-033", "citation", "de", "Ruhig bleiben im Sturm", "Panik hat noch kein Problem gelöst. Atmen, Fakten prüfen, den nächsten logischen Schritt tun.", "Ruhe ist eine echte Stärke im Chaos.", "Mindset Daily"),
+    ("MOT-DE-034", "histoire", "de", "Der Leuchtturm", "Ein Leuchtturm rennt nicht über das Meer. Er steht fest und hält sein Licht hell. Sei genau so beständig.", "Zuverlässigkeit macht dich stark.", "Mindset Daily"),
+    ("MOT-DE-035", "texte", "de", "Fertig schlägt perfekt", "Ein fertiges, unperfektes Projekt lehrt dich zehnmal mehr als eine perfekte Idee nur im Kopf.", "Bring deine Arbeit raus und verbessere sie.", "Mindset Daily"),
+    ("MOT-DE-036", "citation", "de", "Verhandle nicht mit Faulheit", "Wenn der Wecker klingelt oder der Timer startet, verliert man durch Verhandeln. Bis drei zählen und starten.", "Keine Debatte — sofort handeln.", "Mindset Daily"),
+    ("MOT-DE-037", "texte", "de", "Dein Zukunfts-Ich schaut zu", "Jede Gewohnheit heute ist eine Stimme für die Person, die du nächstes Jahr sein wirst. Wähle klug.", "Handle so, wie dein Zukunfts-Ich es soll.", "Mindset Daily"),
+    ("MOT-DE-038", "citation", "de", "Meistere die Grundlagen", "Viele suchen geheime Tricks, ohne Schlaf, Fokus und Regelmäßigkeit im Griff zu haben.", "Grundlagen entscheiden langfristig alles.", "Mindset Daily"),
+    ("MOT-DE-039", "texte", "de", "Nutze Neid als Antrieb", "Wenn jemand erreicht, was du willst, lern von ihm. Er hat gerade bewiesen, dass es möglich ist.", "Erfolg anderer ist ein Beweis für dich.", "Mindset Daily"),
+    ("MOT-DE-040", "citation", "de", "Halte dein Wort", "Vertrauen wächst langsam und verschwindet schnell. Tu immer, was du sagst.", "Verlässlichkeit ist ein starker Vorteil.", "Mindset Daily"),
+    ("MOT-DE-041", "texte", "de", "Weg von der Opferrolle", "Manches passiert ohne deine Schuld, aber deine Reaktion liegt immer bei dir. Übernimm das Steuer.", "Deine Reaktion bleibt immer deine Wahl.", "Mindset Daily"),
+    ("MOT-DE-042", "citation", "de", "Akzeptiere die Mitte", "Der Anfang ist spannend. Das Ende ist schön. Dazwischen entsteht echte Stärke in Ruhe.", "Die unspektakuläre Mitte entscheidet.", "Mindset Daily"),
+    ("MOT-DE-043", "texte", "de", "Stell bessere Fragen", "Frag nicht «Warum passiert das mir?», sondern «Was lerne ich daraus und wie nutze ich es?».", "Bessere Fragen führen zu besseren Taten.", "Mindset Daily"),
+    ("MOT-DE-044", "citation", "de", "Handeln heilt Angst", "Nichtstun füttert Sorgen. Schon ein kleiner Schritt macht das Problem im Kopf kleiner.", "Ein kleiner Schritt löst Angst auf.", "Mindset Daily"),
+    ("MOT-DE-045", "texte", "de", "Sei konstant stark", "Intensität beeindruckt für eine Woche. Beständigkeit verändert dein ganzes Leben in einem Jahr.", "Regelmäßigkeit schlägt kurze Höchstleistungen.", "Mindset Daily"),
+    ("MOT-DE-046", "citation", "de", "Niemand rettet dich", "Es kommt keine magische Rettung. Das klingt hart, heißt aber: Du selbst hältst den Stift in der Hand.", "Du schreibst dein nächstes Kapitel selbst.", "Mindset Daily"),
+    ("MOT-DE-047", "texte", "de", "Lern schnell, pass dich an", "Die Welt belohnt Menschen, die Neues schnell aufnehmen und ohne Ego umsetzen.", "Anpassungsfähigkeit ist heute entscheidend.", "Mindset Daily"),
+    ("MOT-DE-048", "citation", "de", "Erst erschaffen, dann konsumieren", "Nutze die erste Stunde zum Bauen statt zum Scrollen durch die Werke anderer.", "Schaffen kommt vor Konsumieren.", "Mindset Daily"),
+    ("MOT-DE-049", "texte", "de", "Respektiere deine Zeit", "Geld kann man neu verdienen. Zeit läuft nur in eine Richtung. Gib sie nur wichtigen Zielen.", "Zeit ist deine einzige nicht erneuerbare Ressource.", "Mindset Daily"),
+    ("MOT-DE-050", "citation", "de", "Bleib hungrig und bodenständig", "Feiere deine Siege, sieh deinen Fortschritt und setz danach das nächste Ziel etwas höher.", "Dankbar für gestern, ehrgeizig für morgen.", "Mindset Daily"),
+]
+
+
+def seed():
+    conn = sqlite3.connect(DB_NAME)
+    cursor = conn.cursor()
+
+    cursor.executemany("""
+        INSERT OR IGNORE INTO contenus (code_unique, type, langue, titre, contenu, resume, auteur)
+        VALUES (?, ?, ?, ?, ?, ?, ?)
+    """, MOTIVATIONS_FR_DE)
+
+    conn.commit()
+    fr_count = cursor.execute("SELECT COUNT(*) FROM contenus WHERE langue = 'fr'").fetchone()[0]
+    de_count = cursor.execute("SELECT COUNT(*) FROM contenus WHERE langue = 'de'").fetchone()[0]
+    en_count = cursor.execute("SELECT COUNT(*) FROM contenus WHERE langue = 'en'").fetchone()[0]
+    conn.close()
+    print(f"Succès ! Base remplie : FR={fr_count}, EN={en_count}, DE={de_count}")
+
+
+if __name__ == "__main__":
+    seed()

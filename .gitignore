@@ -1,0 +1,9 @@
+.env
+.env.*
+!.env.example
+
+# Local private key and certificate files
+*.key
+*.pem
+*.p12
+*.pfx
